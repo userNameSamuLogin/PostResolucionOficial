@@ -1,0 +1,114 @@
+ckage ar.com.unpaz.service;
+
+import ar.com.unpaz.model.*;
+import java.util.List;
+import java.util.ArrayList;
+// Importaciones necesarias para archivos
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.IOException;
+
+public class CuentaServiceImp implements CuentaService {
+
+    private List<CuentaCorriente> listaCuentas;
+
+    public CuentaServiceImp() {
+        listaCuentas = new ArrayList<>();
+    }
+
+    @Override
+    public void agregarCuenta(CuentaCorriente cuenta) {
+        listaCuentas.add(cuenta);
+    }
+
+    @Override
+    public CuentaCorriente buscarCuenta(int numero) {
+        for (CuentaCorriente c : listaCuentas) {
+            if (c.getNumeroCuenta() == numero) {
+                return c;
+            }
+        }
+        return null;
+    }
+
+    @Override
+    public boolean eliminarCuenta(int numero) {
+        CuentaCorriente cuenta = buscarCuenta(numero);
+        if (cuenta != null) {
+            listaCuentas.remove(cuenta);
+            return true;
+        }
+        return false;
+    }
+
+    @Override
+    public List<CuentaCorriente> obtenerTodas() {
+        return listaCuentas;
+    }
+
+    // Nuevo método para leer el archivo TXT
+    public void cargarCuentasDesdeArchivo(String rutaArchivo) {
+        // Usamos try-with-resources para asegurar que el archivo se cierre solo
+        try (BufferedReader br = new BufferedReader(new FileReader(rutaArchivo))) {
+            String linea;
+            while ((linea = br.readLine()) != null) {
+                // Suponiendo que el archivo usa comas: Titular,Numero,Saldo,Descubierto
+                String[] datos = linea.split(",");
+               
+                if (datos.length == 4) {
+                    String titular = datos[0];
+                    int numero = Integer.parseInt(datos[1].trim());
+                    double saldo = Double.parseDouble(datos[2].trim());
+                    double descubierto = Double.parseDouble(datos[3].trim());
+
+                    // Creamos el objeto y lo sumamos a la lista
+                    CuentaCorriente nueva = new CuentaCorriente(titular, numero, saldo, descubierto);
+                    this.listaCuentas.add(nueva);
+                }
+            }
+            System.out.println("Cuentas cargadas desde el archivo exitosamente.");
+        } catch (IOException e) {
+            System.out.println("Error al intentar leer el archivo: " + e.getMessage());
+        } catch (NumberFormatException e) {
+            System.out.println("Error de formato numérico en el archivo: " + e.getMessage());
+        }
+    }
+}
+
+---
+
+
+switch (opcion) {
+                case 1:
+                    // Aquí va tu código de ingreso manual (Scanner, etc.)
+                    break;
+                case 4:
+                    System.out.println("\n----- LISTA DE CUENTAS -----");
+                    // Recorremos la lista que tiene el servicio
+                    for (CuentaCorriente c : service.obtenerTodas()) {
+                        System.out.println("Titular: " + c.getTitular() + 
+                                           " | Numero: " + c.getNumeroCuenta() + 
+                                           " | Saldo: " + c.getSaldo());--
+____________-_____________-_____________-____________________-_____________-_____________-_
+
+
+1. Agregar el Constructor Vacío en CuentaCorriente.java
+Debes agregar estas líneas dentro de la clase. Como CuentaCorriente hereda de Cuenta, y Cuenta no tiene un constructor vacío (pide titular, número y saldo), 
+tenemos que pasarle valores "vacíos" o por defecto al padre usando super.
+
+public class CuentaCorriente extends Cuenta {
+    private double descubierto;
+
+    // --- AGREGA ESTO ---
+    public CuentaCorriente() {
+        super("", 0, 0.0); // Le damos valores básicos al padre
+    }
+    // -------------------
+
+    public CuentaCorriente(String titular, int numeroCuenta, double saldo, double desc) {
+        super(titular, numeroCuenta, saldo);
+        this.descubierto = desc;
+    }
+    
+    // ... el resto de tu código ...
+}
